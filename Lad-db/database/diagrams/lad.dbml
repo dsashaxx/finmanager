@@ -1,0 +1,414 @@
+Project Lad {
+  database_type: 'PostgreSQL'
+}
+
+Table accounts {
+  id uuid [pk]
+  user_id uuid [not null]
+  bank_id uuid [not null]
+  name text [not null]
+  account_type text [not null]
+  last_four_digits text [null]
+  created_at timestamptz [not null]
+  currency char(3) [not null]
+  initial_balance numeric(12,2) [not null]
+  balance_date date [not null]
+  archived_at timestamptz [null]
+}
+
+Table banks {
+  id uuid [pk]
+  code text [not null, unique]
+  name text [not null]
+  logo_url text [null]
+  is_active boolean [not null]
+}
+
+Table budget_limits {
+  id uuid [pk]
+  budget_id uuid [not null]
+  category_id uuid [not null]
+  recommended_amount numeric(12,2) [not null]
+  limit_amount numeric(12,2) [not null]
+  is_locked boolean [not null]
+  price_change_pct numeric(9,4) [null]
+  indexes {
+    (budget_id, category_id) [unique]
+  }
+}
+
+Table budgets {
+  id uuid [pk]
+  user_id uuid [not null]
+  mode_id uuid [not null]
+  period_month date [not null]
+  planned_income numeric(12,2) [not null]
+  target_savings numeric(12,2) [not null]
+  cut_pct numeric(9,4) [not null]
+  status text [not null]
+  created_at timestamptz [not null]
+  indexes {
+    (user_id, period_month) [unique]
+  }
+}
+
+Table categories {
+  id uuid [pk]
+  user_id uuid [null]
+  parent_id uuid [null]
+  name text [not null]
+  kind text [not null]
+  color text [null]
+  icon text [null]
+  indexes {
+    (user_id, parent_id, kind, name) [unique]
+  }
+}
+
+Table category_corrections {
+  id uuid [pk]
+  transaction_id uuid [not null]
+  old_category_id uuid [null]
+  new_category_id uuid [null]
+  model_id uuid [null]
+  corrected_at timestamptz [not null]
+}
+
+Table category_preferences {
+  id uuid [pk]
+  user_id uuid [not null]
+  category_id uuid [not null]
+  color text [null]
+  icon text [null]
+  is_hidden boolean [not null]
+  min_amount numeric(12,2) [not null]
+  is_protected boolean [not null]
+  indexes {
+    (user_id, category_id) [unique]
+  }
+}
+
+Table category_rules {
+  id uuid [pk]
+  user_id uuid [not null]
+  category_id uuid [not null]
+  pattern text [not null]
+  priority integer [not null]
+  enabled boolean [not null]
+}
+
+Table economic_data_sources {
+  id uuid [pk]
+  name text [not null]
+  url text [not null, unique]
+  fetched_at timestamptz [null]
+}
+
+Table expense_forecasts {
+  id uuid [pk]
+  user_id uuid [not null]
+  category_id uuid [not null]
+  model_id uuid [null]
+  period_month date [not null]
+  predicted_amount numeric(12,2) [not null]
+  method text [not null]
+  generated_at timestamptz [not null]
+}
+
+Table goal_allocations {
+  id uuid [pk]
+  goal_id uuid [not null]
+  budget_id uuid [not null]
+  planned_amount numeric(12,2) [not null]
+  indexes {
+    (goal_id, budget_id) [unique]
+  }
+}
+
+Table goal_contributions {
+  id uuid [pk]
+  goal_id uuid [not null]
+  transaction_id uuid [null]
+  amount numeric(12,2) [not null]
+  contributed_at timestamptz [not null]
+}
+
+Table goals {
+  id uuid [pk]
+  user_id uuid [not null]
+  name text [not null]
+  target_amount numeric(12,2) [not null]
+  initial_saved numeric(12,2) [not null]
+  deadline date [null]
+  priority integer [not null]
+  status text [not null]
+}
+
+Table inflation_rates {
+  id uuid [pk]
+  source_id uuid [not null]
+  region_id uuid [not null]
+  period_month date [not null]
+  rate_pct numeric(9,4) [not null]
+  indexes {
+    (source_id, region_id, period_month) [unique]
+  }
+}
+
+Table mcc_codes {
+  id uuid [pk]
+  code char(4) [not null, unique]
+  name text [not null]
+  category_id uuid [null]
+}
+
+Table merchants {
+  id uuid [pk]
+  name text [not null, unique]
+  category_id uuid [null]
+}
+
+Table ml_models {
+  id uuid [pk]
+  task text [not null]
+  version text [not null]
+  artifact_uri text [not null]
+  metrics jsonb [null]
+  trained_at timestamptz [not null]
+  indexes {
+    (task, version) [unique]
+  }
+}
+
+Table planning_modes {
+  id uuid [pk]
+  code text [not null, unique]
+  name text [not null]
+  default_cut_pct numeric(9,4) [null]
+  max_cut_pct numeric(9,4) [not null]
+}
+
+Table price_indices {
+  id uuid [pk]
+  source_id uuid [not null]
+  region_id uuid [not null]
+  category_id uuid [not null]
+  period_month date [not null]
+  index_value numeric(16,6) [not null]
+  indexes {
+    (source_id, region_id, category_id, period_month) [unique]
+  }
+}
+
+Table recommendation_feedback {
+  id uuid [pk]
+  recommendation_id uuid [not null, unique]
+  decision text [not null]
+  comment text [null]
+  submitted_at timestamptz [not null]
+}
+
+Table recommendations {
+  id uuid [pk]
+  budget_id uuid [not null]
+  forecast_id uuid [null]
+  category_id uuid [null]
+  explanation text [not null]
+  suggested_amount numeric(12,2) [null]
+  created_at timestamptz [not null]
+}
+
+Table recurring_payments {
+  id uuid [pk]
+  account_id uuid [not null]
+  category_id uuid [null]
+  name text [not null]
+  amount numeric(12,2) [not null]
+  frequency text [not null]
+  next_due date [not null]
+  enabled boolean [not null]
+}
+
+Table refresh_tokens {
+  id uuid [pk]
+  user_id uuid [not null]
+  token_hash text [not null, unique]
+  created_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz [null]
+}
+
+Table regions {
+  id uuid [pk]
+  code text [not null, unique]
+  name text [not null]
+}
+
+Table service_tariffs {
+  id uuid [pk]
+  source_id uuid [not null]
+  region_id uuid [not null]
+  category_id uuid [not null]
+  service_name text [not null]
+  unit text [not null]
+  unit_price numeric(16,6) [not null]
+  valid_from date [not null]
+  valid_to date [null]
+  indexes {
+    (source_id, region_id, category_id, service_name, valid_from) [unique]
+  }
+}
+
+Table statement_imports {
+  id uuid [pk]
+  account_id uuid [not null]
+  file_name text [not null]
+  file_hash text [not null]
+  file_format text [not null]
+  period_start date [null]
+  period_end date [null]
+  rows_imported integer [not null]
+  rows_skipped integer [not null]
+  error_message text [null]
+  status text [not null]
+  rows_total integer [not null]
+  imported_at timestamptz [not null]
+  indexes {
+    (account_id, file_hash) [unique]
+    (id, account_id) [unique]
+  }
+}
+
+Table transaction_splits {
+  id uuid [pk]
+  transaction_id uuid [not null]
+  category_id uuid [not null]
+  amount numeric(12,2) [not null]
+  comment text [null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table transactions {
+  id uuid [pk]
+  account_id uuid [not null]
+  import_id uuid [null]
+  category_id uuid [null]
+  booked_at timestamptz [not null]
+  amount numeric(12,2) [not null]
+  merchant text [null]
+  description text [not null]
+  bank_operation_id text [null]
+  is_manual boolean [not null]
+  merchant_id uuid [null]
+  mcc_code char(4) [null]
+  category_source text [not null]
+  confidence_score numeric(5,4) [null]
+  comment text [null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (account_id, bank_operation_id) [unique]
+  }
+}
+
+Table transfers {
+  id uuid [pk]
+  debit_id uuid [not null, unique]
+  credit_id uuid [not null, unique]
+  match_type text [not null]
+  matched_at timestamptz [not null]
+}
+
+Table user_settings {
+  id uuid [pk]
+  user_id uuid [not null, unique]
+  region_id uuid [null]
+  default_mode_id uuid [null]
+  monthly_goal numeric(12,2) [null]
+  custom_cut_pct numeric(9,4) [null]
+  timezone text [not null]
+  income_type text [null]
+  salary_day smallint [null]
+  primary_goal text [null]
+  onboarding_status text [not null]
+  notifications_enabled boolean [not null]
+}
+
+Table users {
+  id uuid [pk]
+  email text [not null, unique]
+  password_hash text [not null]
+  display_name text [not null]
+  role text [not null]
+  is_active boolean [not null]
+  avatar_url text [null]
+  email_verified_at timestamptz [null]
+  last_login_at timestamptz [null]
+  updated_at timestamptz [not null]
+  created_at timestamptz [not null]
+}
+
+Table verification_tokens {
+  id uuid [pk]
+  user_id uuid [not null]
+  token_hash text [not null, unique]
+  purpose text [not null]
+  created_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  used_at timestamptz [null]
+}
+Ref: banks.id < accounts.bank_id
+Ref: users.id < accounts.user_id
+Ref: budgets.id < budget_limits.budget_id
+Ref: categories.id < budget_limits.category_id
+Ref: planning_modes.id < budgets.mode_id
+Ref: users.id < budgets.user_id
+Ref: categories.id < categories.parent_id
+Ref: users.id < categories.user_id
+Ref: ml_models.id < category_corrections.model_id
+Ref: categories.id < category_corrections.new_category_id
+Ref: categories.id < category_corrections.old_category_id
+Ref: transactions.id < category_corrections.transaction_id
+Ref: categories.id < category_preferences.category_id
+Ref: users.id < category_preferences.user_id
+Ref: categories.id < category_rules.category_id
+Ref: users.id < category_rules.user_id
+Ref: categories.id < expense_forecasts.category_id
+Ref: ml_models.id < expense_forecasts.model_id
+Ref: users.id < expense_forecasts.user_id
+Ref: goals.id < goal_allocations.goal_id
+Ref: budgets.id < goal_allocations.budget_id
+Ref: goals.id < goal_contributions.goal_id
+Ref: transactions.id < goal_contributions.transaction_id
+Ref: users.id < goals.user_id
+Ref: economic_data_sources.id < inflation_rates.source_id
+Ref: regions.id < inflation_rates.region_id
+Ref: categories.id < mcc_codes.category_id
+Ref: categories.id < merchants.category_id
+Ref: economic_data_sources.id < price_indices.source_id
+Ref: regions.id < price_indices.region_id
+Ref: categories.id < price_indices.category_id
+Ref: recommendations.id - recommendation_feedback.recommendation_id
+Ref: budgets.id < recommendations.budget_id
+Ref: expense_forecasts.id < recommendations.forecast_id
+Ref: categories.id < recommendations.category_id
+Ref: accounts.id < recurring_payments.account_id
+Ref: categories.id < recurring_payments.category_id
+Ref: users.id < refresh_tokens.user_id
+Ref: economic_data_sources.id < service_tariffs.source_id
+Ref: regions.id < service_tariffs.region_id
+Ref: categories.id < service_tariffs.category_id
+Ref: accounts.id < statement_imports.account_id
+Ref: transactions.id < transaction_splits.transaction_id
+Ref: categories.id < transaction_splits.category_id
+Ref: merchants.id < transactions.merchant_id
+Ref: accounts.id < transactions.account_id
+Ref: statement_imports.id < transactions.import_id
+Ref: categories.id < transactions.category_id
+Ref: transactions.id - transfers.debit_id
+Ref: transactions.id - transfers.credit_id
+Ref: users.id - user_settings.user_id
+Ref: regions.id < user_settings.region_id
+Ref: planning_modes.id < user_settings.default_mode_id
+Ref: users.id < verification_tokens.user_id

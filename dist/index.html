@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лад • Личный бюджет</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<div class="head">
+<div class="logo">
+<svg width="37" height="37" viewBox="0 0 40 40">
+<rect width="40" height="40" rx="13" fill="#106750"/>
+<path d="M6 28L17 10H24L13 28Z" fill="#c4facf"/>
+<path d="M17 28L25 15L34 28Z" fill="#77d7aa"/>
+</svg>Лад</div>
+<nav>
+</nav>
+<button id="profile" class="soft">
+</button>
+</div>
+</header>
+<main>
+<div id="app">
+</div>
+<footer class="row wrap">
+<small>Данные хранятся только в этом браузере</small>
+<button class="link" onclick="settings()">Настройки данных</button>
+</footer>
+</main>
+<dialog>
+<form>
+<div class="row">
+<h2 id="heading">
+</h2>
+<button class="link" type="button" onclick="dlg.close()" aria-label="Закрыть">✕</button>
+</div>
+<div id="fields">
+</div>
+<p id="err">
+</p>
+<button class="primary full" id="submit">
+</button>
+</form>
+</dialog>
+<script src="model.js">
+</script>
+<script src="app.js">
+</script>
+</body>
+</html>
+
