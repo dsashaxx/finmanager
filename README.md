@@ -283,9 +283,3 @@ developed as separate components.
 
 The next development milestone is to implement the backend API
 and connect the existing frontend to the database.
-
-## Author
-
-**Your Name**
-
-- GitHub: [@your-username](https://github.com/dsashaxx)
